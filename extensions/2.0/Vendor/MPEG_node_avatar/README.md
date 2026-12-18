@@ -1,4 +1,4 @@
-# 	Avatar
+# MPEG_node_avatar
 
 ## Contributors
 
@@ -8,56 +8,56 @@
 
 ## Status
 
-Based on [ISO/IEC DIS 23090-14 2nd Edition](https://www.iso.org/standard/80900.html)
+Specified in [ISO/IEC 23090-14:2025](https://www.iso.org/standard/90191.html), clause 8.3, Tables 53 and 54.
 
 ## Dependencies
 
-Written against the glTF 2.0 spec.
+This extension uses glTF 2.0. It does not require another glTF extension.
+An asset that uses `MPEG_node_avatar` lists it in [`extensionsUsed`](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#specifying-extensions).
 
-##  Overview
+## Overview
 
-Signaling an avatar at a node level is achieved by the definition of the MPEG_node_avatar extension.
-Depending on the input components and the offline model, the proper avatar reconstruction and animation needs to be instantiated to generate the final dynamic/animated 3D mesh of the avatar. 
-When considering describing a user’s avatar in scene description, the following requirements are derived:
-* The avatar may be reconstructed/animated from a wide range of Avatar representations,
-* The reconstructed/animated avatar representation abides by the supported primitives in scene description,
-* It is possible to associate interactivity triggers with different parts/segments of the user avatar (e.g. hand or finger) using the node interactivity triggers.
+An application reconstructs and animates an avatar using the components of the avatar representation.
+The presentation engine renders the resulting mesh. The `MPEG_node_avatar` extension identifies the representation scheme and associates parts of the avatar with child nodes in the scene.
 
-To address these requirements, the avatar reconstruction/animation is assumed to be independent of the avatar rendering. This design aligns with the principles and architecture of this specification. Irrespective of the chosen avatar representation format, the Presentation Engine is then only required to render the reconstructed avatar in one of the supported 3D formats, such as a dynamic mesh. The figure below depicts the pipeline that addresses the requirements of a user’s avatar in the scene description.
+For example, a scene author may associate an interaction with the node that represents the right hand.
+The application can use the same interaction when it changes the avatar representation, provided it maps the right hand to the same node.
+
+The following figure depicts the reconstruction and rendering of an avatar.
 
 <figure>
-<img src="./figures/pipeline.png" width=1000px/>
+<img src="./figures/pipeline.png" width="1000" alt="Avatar reconstruction, animation and rendering pipeline"/>
 <figcaption><em>Avatar media pipeline.</em></figcaption>
 </figure>
 
-The MPEG_node_avatar extension shall be included as an extension to a node object. All referenced mesh elements by this node will be reconstructed from an avatar representation.
-## 	Semantics
+## Semantics
 
-The application identifies the avatar format and reconstruction method based on the type of the MPEG_node_avatar extension. The default type is defined in Annex H of this specification.
+The `MPEG_node_avatar` extension is attached to a glTF node. The application uses `type` to select the avatar reconstruction method.
+The following table shows the properties of the extension.
 
-Table 1: Description of MPEG_node_avatar extension 
-| Name | Type | Required | Default | Description |
-|--|--|--|--|--|
-| type | string | &#10003; Yes|  | The type of the avatar representation is provided as a URN that uniquely identified the avatar representation scheme. The avatar representation scheme defines the format of all components that are used to reconstruct and animate the avatar. The reference MPEG avatar URN is defined [here](#mpeg-reference-avatar) |
-| mappings | array(Mapping) | &#10003; Yes|  | The mapping between child nodes and their associated avatar path. Note that the corresponding path for a parent node shall be a prefix of the path of its child nodes. |
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | Yes | Uniform Resource Name (URN) identifying the avatar representation scheme. The scheme defines the format of the components used to reconstruct and animate the avatar. |
+| `mappings` | array of mapping objects | Yes | Associates child nodes with avatar paths. The path of a mapped parent node shall be a prefix of the path of each of its mapped child nodes. |
 
-The Mapping object is defined as follows:
+The following table shows the properties of each mapping object.
 
-Table 2: Description of Mapping object
-| Name | Type | Required | Default | Description |
-|--|--|--|--|--|
-| path | string | &#10003; Yes|  | Provides the Avatar path for this node as described [here](#avatar-path-definition) |
-| node | integer | &#10003; Yes|  | The index of the child node of the mesh part that corresponds to the label in the path. |
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | Yes | [Path](#avatar-path-definition) of the avatar segment. |
+| `node` | integer | Yes | Index in the glTF `nodes` array of the child node corresponding to that segment. |
 
-## 	MPEG reference avatar
+## MPEG reference avatar
 
-The MPEG reference avatar is identified by “urn:mpeg:sd:2023:avatar” as avatar type. The reference avatar framework builds on the reference avatar as defined in Annex H.
+The [MPEG reference avatar](https://standards.iso.org/iso-iec/23090/-14/ed-2/en/referenceAvatar/) described in Annex H of ISO/IEC 23090-14:2025 is identified by `urn:mpeg:sd:2023:avatar`.
+The application specifies `type` even when it uses the MPEG reference avatar.
 
-## 	Avatar path definition
+## Avatar path definition
 
-The avatar path allows the addressing of every segment in an avatar, which allows for associating them with interactivity triggers and skeleton animations. An example structure of the humanoid Avatar is depicted in Table 3 and the Avatar path is constructed by concatenating the Avatar parts hierarchically from root to the desired element using “/” as separator e.g.  “/full_body/upper_body/arm_right/hand_right”. 
+An avatar path identifies a segment by concatenating the names of the parts from the root to that segment, using `/` as the separator.
+For example, clause 8.3.4 identifies the right hand by `/full_body/upper_body/arm_right/hand_right`.
 
-Table 3: Avatar paths
+The following example depicts the hierarchy of a humanoid avatar. The labels illustrate the path components. The hierarchy itself is not part of the extension object.
 
 ```
 "full_body": {
@@ -126,36 +126,37 @@ Table 3: Avatar paths
             "upper_arm_left",
             "lower_arm_left",
             "hand_left":{
-            "thumb_proximal_left":{
-                "thumb_intermediate_left":{
-                    "thumb_distal_left"
-                }
-            },
-            "index_proximal_left":{
-                "index_intermediate_left":{
-                    "index_distal_left":{
-                        "index_top_left"
+                "thumb_proximal_left":{
+                    "thumb_intermediate_left":{
+                        "thumb_distal_left"
                     }
-                }
-            },
-            "middle_proximal_left":{
-                "middle_intermediate_left":{
-                    "middle_distal_left":{
-                        "middle_top_left"
+                },
+                "index_proximal_left":{
+                    "index_intermediate_left":{
+                        "index_distal_left":{
+                            "index_top_left"
+                        }
                     }
-                }
-            },
-            "ring_proximal_left":{
-                "ring_intermediate_left":{
-                    "ring_distal_left":{
-                        "ring_top_left"
+                },
+                "middle_proximal_left":{
+                    "middle_intermediate_left":{
+                        "middle_distal_left":{
+                            "middle_top_left"
+                        }
                     }
-                }
-            },
-            "little_proximal_left":{
-                "little_intermediate_left":{
-                    "little_distal_left":{
-                        "little_top_left"
+                },
+                "ring_proximal_left":{
+                    "ring_intermediate_left":{
+                        "ring_distal_left":{
+                            "ring_top_left"
+                        }
+                    }
+                },
+                "little_proximal_left":{
+                    "little_intermediate_left":{
+                        "little_distal_left":{
+                            "little_top_left"
+                        }
                     }
                 }
             }
@@ -190,28 +191,48 @@ Table 3: Avatar paths
 }
 ```
 
+## Processing model
 
+The mesh elements referenced by the avatar node are reconstructed from the avatar representation.
+The following fragment of `nodes[0]` associates the right hand with node 1. The scene can refer to node 1 when defining an interaction with the hand.
 
-## 	Processing model
-
-Each avatar in a scene is represented by a node that contains the MPEG_node_avatar extension. When present in a node, it means that all referenced mesh elements by this node will be reconstructed from an avatar representation. 
+```json
+{
+  "children": [1],
+  "extensions": {
+    "MPEG_node_avatar": {
+      "type": "urn:mpeg:sd:2023:avatar",
+      "mappings": [
+        { "path": "/full_body/upper_body/arm_right/hand_right", "node": 1 }
+      ]
+    }
+  }
+}
+```
 
 ## Schema
 
-* **JSON schema**: [MPEG_node_avatar.schema.json](./schema/MPEG_node_avatar.schema.json)
+* [Avatar node extension](./schema/MPEG_node_avatar.schema.json)
+* [Mapping object](./schema/MPEG_node_avatar.mapping.schema.json)
+
+The schemas check the presence and types of the properties. Checking that the referenced node is a child of the avatar node and that the paths follow the hierarchy requires the scene description.
 
 ## Known Implementations
 
-* [ISO/IEC WD 23090-24](https://www.iso.org/standard/83696.html)
+* [ISO/IEC 23090-24:2025/Amd 1:2026](https://www.iso.org/standard/87584.html) includes reference software for avatar integration. The [reference software archive](https://standards.iso.org/iso-iec/23090/-24/ed-1/en/amd/1/) contains the implementation in `pympegsd`.
+
+The example above follows Tables 53 and 54 and the path example in clause 8.3.4.
+The implementation in `reference-v3.0.zip` also checks for `isAvatar` and uses paths without the initial `/` for the reference avatar.
+For the little fingers, the published example and this implementation use the prefix `litttle_`. The hierarchy above retains the spelling `little_` used in this repository.
 
 ## Resources
 
-* [ISO/IEC FDIS 23090-14](https://www.iso.org/standard/80900.html), Information technology — Coded representation of immersive media — Part 14: Scene Description 
-* [ISO/IEC WD 23090-24](https://www.iso.org/standard/83696.html), Information technology — Coded representation of immersive media — Part 24: Conformance and Reference Software for Scene Description for MPEG Media
+* [ISO/IEC 23090-14:2025](https://www.iso.org/standard/90191.html), clause 8.3 and Annex H
+* [Electronic insert for MPEG_node_avatar](https://standards.iso.org/iso-iec/23090/-14/ed-2/en/MPEG_node_avatar/)
+* [MPEGGroup/Scene-Description issue 34](https://github.com/MPEGGroup/Scene-Description/issues/34)
 
 ## License
 
 Copyright ISO/IEC 2022
 
 The use of the "MPEG scene description extensions" is subject to the license as accessible here: https://standards.iso.org/ and is subject to the IPR policy as accessible here: https://www.iso.org/iso-standards-and-patents.html.
-
