@@ -43,6 +43,11 @@
         "extensions": {},
         "extras": {}
     },
+    "additionalProperties": false,
+    "anyOf": [
+        { "required": ["mesh"] },
+        { "required": ["primitive"] }
+    ],
     "oneOf": [
         {
             "required": ["vertices"],

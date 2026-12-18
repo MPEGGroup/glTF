@@ -7,22 +7,26 @@
         { "$ref": "glTFProperty.schema.json" },
         {
             "if": {
-                "properties": {
-                    "layout": { "const": "mpegProgressive" }
-                }
+                "properties": { "layout": { "const": "mpegProgressive" } }
             },
             "then": {
-                "required": ["mpegProgressive"]
+                "required": ["mpegProgressive"],
+                "properties": { "maxDegree": { "minimum": 1 } }
+            },
+            "else": {
+                "not": { "required": ["mpegProgressive"] }
             }
         },
         {
             "if": {
-                "properties": {
-                    "layout": { "const": "mpegPerChannel" }
-                }
+                "properties": { "layout": { "const": "mpegPerChannel" } }
             },
             "then": {
-                "required": ["mpegPerChannel"]
+                "required": ["mpegPerChannel"],
+                "properties": { "maxDegree": { "minimum": 1 } }
+            },
+            "else": {
+                "not": { "required": ["mpegPerChannel"] }
             }
         },
         {
@@ -70,5 +74,6 @@
         "extensions": {},
         "extras": {}
     },
+    "additionalProperties": false,
     "required": ["layout", "maxDegree", "dcFromColor0"]
 }
