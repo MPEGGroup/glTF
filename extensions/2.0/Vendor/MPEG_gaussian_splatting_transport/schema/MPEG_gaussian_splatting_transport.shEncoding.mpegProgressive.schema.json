@@ -23,5 +23,7 @@
         "extensions": {},
         "extras": {}
     },
-    "required": ["first"]
+    "additionalProperties": false,
+    "required": ["first"],
+    "dependencies": { "third": ["second"] }
 }

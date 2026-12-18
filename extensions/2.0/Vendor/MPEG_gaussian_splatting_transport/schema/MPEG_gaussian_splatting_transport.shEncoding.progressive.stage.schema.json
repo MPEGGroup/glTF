@@ -12,10 +12,12 @@
                 "type": "integer",
                 "minimum": 0
             },
-            "minItems": 1
+            "minItems": 1,
+            "uniqueItems": true
         },
         "extensions": {},
         "extras": {}
     },
+    "additionalProperties": false,
     "required": ["accessors"]
 }
